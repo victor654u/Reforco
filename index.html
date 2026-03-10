@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Reforço Escolar</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI, Arial;
+}
+
+body{
+display:flex;
+background:#f5f6fa;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+width:230px;
+background:#ff4d4d;
+min-height:100vh;
+padding:20px;
+color:white;
+}
+
+/* LOGO */
+
+.logo{
+background:white;
+padding:10px;
+border-radius:10px;
+margin-bottom:25px;
+display:flex;
+justify-content:center;
+}
+
+.logo img{
+width:160px;
+}
+
+/* MENU */
+
+.menu button{
+width:100%;
+margin-bottom:12px;
+padding:14px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-weight:600;
+background:white;
+color:#ff4d4d;
+transition:0.3s;
+}
+
+.menu button:hover{
+background:#ffd54d;
+transform:translateX(5px);
+}
+
+/* CONTEUDO */
+
+.main{
+flex:1;
+padding:35px;
+}
+
+/* CARDS */
+
+.card{
+background:white;
+padding:25px;
+border-radius:14px;
+margin-bottom:25px;
+box-shadow:0 10px 25px rgba(0,0,0,0.08);
+}
+
+h2{
+margin-bottom:15px;
+color:#ff4d4d;
+}
+
+input{
+width:100%;
+padding:12px;
+margin-bottom:10px;
+border-radius:8px;
+border:1px solid #ccc;
+}
+
+button{
+border:none;
+padding:10px 14px;
+border-radius:8px;
+cursor:pointer;
+font-weight:600;
+}
+
+.add{background:#2ecc71;color:white;}
+.remove{background:#e74c3c;color:white;}
+.pago{background:#2ecc71;color:white;}
+.copy{background:#ffd54d;}
+
+/* TABELA */
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+th{
+background:#ff4d4d;
+color:white;
+padding:12px;
+}
+
+td{
+padding:12px;
+border-bottom:1px solid #eee;
+text-align:center;
+}
+
+.status{
+background:#e74c3c;
+color:white;
+padding:6px 12px;
+border-radius:12px;
+font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<div class="logo">
+<img src="https://genetic-tomato-x6o34j4k7e.edgeone.app/reforco.png">
+</div>
+
+<div class="menu">
+
+<button onclick="abrir('painel')">🏠 Painel</button>
+<button onclick="abrir('alunos')">👩‍🎓 Alunos</button>
+<button onclick="abrir('mensalidades')">💰 Mensalidades</button>
+<button onclick="abrir('caixa')">📊 Caixa</button>
+
+</div>
+
+</div>
+
+<div class="main">
+
+<div id="painel" class="card">
+<h2>Painel</h2>
+<p>Total de alunos: <b id="total"></b></p>
+</div>
+
+<div id="alunos" class="card" style="display:none">
+
+<h2>Alunos</h2>
+
+<input id="nomeAluno" placeholder="Nome do aluno">
+<input id="valorAluno" placeholder="Valor mensalidade">
+
+<button class="add" onclick="adicionarAluno()">Adicionar aluno</button>
+
+<table>
+
+<thead>
+<tr>
+<th>Aluno</th>
+<th>Valor</th>
+<th>Ação</th>
+</tr>
+</thead>
+
+<tbody id="listaAlunos"></tbody>
+
+</table>
+
+</div>
+
+<div id="mensalidades" class="card" style="display:none">
+
+<h2>Mensalidades</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Aluno</th>
+<th>Valor</th>
+<th>Vencimento</th>
+<th>Status</th>
+<th>Ações</th>
+</tr>
+</thead>
+
+<tbody id="listaMensalidades"></tbody>
+
+</table>
+
+</div>
+
+<div id="caixa" class="card" style="display:none">
+
+<h2>Caixa</h2>
+
+<p>Total recebido: <b id="totalCaixa">R$ 0</b></p>
+
+<table>
+
+<thead>
+<tr>
+<th>Aluno</th>
+<th>Valor</th>
+<th>Data</th>
+</tr>
+</thead>
+
+<tbody id="listaCaixa"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+function abrir(id){
+
+painel.style.display="none"
+alunos.style.display="none"
+mensalidades.style.display="none"
+caixa.style.display="none"
+
+document.getElementById(id).style.display="block"
+
+if(id=="alunos") carregarAlunos()
+if(id=="mensalidades") carregarMensalidades()
+if(id=="caixa") carregarCaixa()
+
+}
+
+function gerarData(){
+
+let d=new Date()
+
+let mes=d.getMonth()+1
+let ano=d.getFullYear()
+
+if(mes<10) mes="0"+mes
+
+return `05/${mes}/${ano}`
+
+}
+
+function proximoMes(data){
+
+let p=data.split("/")
+
+let mes=parseInt(p[1])+1
+let ano=parseInt(p[2])
+
+if(mes>12){
+mes=1
+ano++
+}
+
+if(mes<10) mes="0"+mes
+
+return `05/${mes}/${ano}`
+
+}
+
+function adicionarAluno(){
+
+let alunos=JSON.parse(localStorage.getItem("alunos")||"[]")
+
+alunos.push({
+nome:nomeAluno.value,
+valor:valorAluno.value,
+vencimento:gerarData()
+})
+
+localStorage.setItem("alunos",JSON.stringify(alunos))
+
+nomeAluno.value=""
+valorAluno.value=""
+
+carregarAlunos()
+atualizar()
+
+}
+
+function removerAluno(i){
+
+let alunos=JSON.parse(localStorage.getItem("alunos"))
+
+alunos.splice(i,1)
+
+localStorage.setItem("alunos",JSON.stringify(alunos))
+
+carregarAlunos()
+atualizar()
+
+}
+
+function carregarAlunos(){
+
+let alunos=JSON.parse(localStorage.getItem("alunos")||"[]")
+
+listaAlunos.innerHTML=""
+
+alunos.forEach((a,i)=>{
+
+listaAlunos.innerHTML+=`
+
+<tr>
+
+<td>${a.nome}</td>
+<td>R$ ${a.valor}</td>
+
+<td>
+
+<button class="remove"
+onclick="removerAluno(${i})">
+Remover
+</button>
+
+</td>
+
+</tr>
+
+`
+
+})
+
+}
+
+function carregarMensalidades(){
+
+let alunos=JSON.parse(localStorage.getItem("alunos")||"[]")
+
+listaMensalidades.innerHTML=""
+
+alunos.forEach((a,i)=>{
+
+let msg=
+`Olá 😊
+
+Aluno(a): ${a.nome}
+Valor pendente: R$ ${a.valor}
+Vencimento: ${a.vencimento}
+
+Professora Vanuza - Reforço Escolar`
+
+listaMensalidades.innerHTML+=`
+
+<tr>
+
+<td>${a.nome}</td>
+<td>R$ ${a.valor}</td>
+<td>${a.vencimento}</td>
+
+<td>
+<span class="status">Pendente</span>
+</td>
+
+<td>
+
+<button class="pago"
+onclick="pagar(${i})">
+Pago
+</button>
+
+<button class="copy"
+onclick="copiar(\`${msg}\`)">
+Copiar msg
+</button>
+
+</td>
+
+</tr>
+
+`
+
+})
+
+}
+
+function pagar(i){
+
+let alunos=JSON.parse(localStorage.getItem("alunos"))
+let caixa=JSON.parse(localStorage.getItem("caixa")||"[]")
+
+let hoje=new Date().toLocaleDateString()
+
+caixa.push({
+aluno:alunos[i].nome,
+valor:alunos[i].valor,
+data:hoje
+})
+
+localStorage.setItem("caixa",JSON.stringify(caixa))
+
+alunos[i].vencimento=proximoMes(alunos[i].vencimento)
+
+localStorage.setItem("alunos",JSON.stringify(alunos))
+
+carregarMensalidades()
+carregarCaixa()
+
+alert("Pagamento registrado!")
+
+}
+
+function carregarCaixa(){
+
+let caixa=JSON.parse(localStorage.getItem("caixa")||"[]")
+
+listaCaixa.innerHTML=""
+
+let total=0
+
+caixa.forEach(c=>{
+
+total+=Number(c.valor)
+
+listaCaixa.innerHTML+=`
+
+<tr>
+
+<td>${c.aluno}</td>
+<td>R$ ${c.valor}</td>
+<td>${c.data}</td>
+
+</tr>
+
+`
+
+})
+
+totalCaixa.innerText="R$ "+total
+
+}
+
+function copiar(txt){
+
+navigator.clipboard.writeText(txt)
+
+alert("Mensagem copiada!")
+
+}
+
+function atualizar(){
+
+let alunos=JSON.parse(localStorage.getItem("alunos")||"[]")
+
+total.innerText=alunos.length
+
+}
+
+atualizar()
+carregarAlunos()
+
+</script>
+
+</body>
+</html>
